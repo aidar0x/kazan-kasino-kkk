@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Казино для своих</title>
+<style>
+
+:root{
+  --bg:#0f1218;
+  --surface:#171a22;
+  --surface-2:#1d2230;
+  --surface-3:#232837;
+  --line:#292f3d;
+  --accent:#f4a340;
+  --accent-hover:#ffb454;
+  --text:#e8ebf2;
+  --muted:#8b93a7;
+  --green:#2fbf71;
+  --red:#ef4a55;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:dark}
+body{
+  margin:0;min-height:100vh;padding:24px 0 12px;
+  color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(ellipse at 50% -25%,#252b3a 0%,var(--bg) 58%) fixed;
+}
+#auth,#app{width:min(100% - 32px,620px);margin:0 auto}
+h1{margin:12px 0 26px;text-align:center;color:var(--text);font-size:1.75rem;letter-spacing:-.04em}
+h3{margin:20px 0 10px;text-align:left;font-size:.88rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+input{
+  width:100%;min-width:0;padding:12px 14px;margin:6px 0;
+  border:1px solid var(--line);border-radius:11px;outline:none;
+  background:#11141b;color:var(--text);font:inherit;transition:border-color .18s,box-shadow .18s;
+}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #f4a34020}
+input::placeholder{color:#697184}
+input[type=range]{padding:0;accent-color:var(--accent);cursor:pointer}
+button{
+  min-height:42px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface-3);color:var(--text);font:600 .9rem/1.2 system-ui,sans-serif;
+  font-family:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,opacity .18s;
+}
+button:hover:not(:disabled){background:#303748;border-color:#41495b}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.38;cursor:not-allowed}
+.btn,.btn.gold{
+  width:100%;margin-top:10px;border:0;border-radius:11px;
+  background:var(--accent);color:#21170b;font-weight:800;
+}
+.btn:hover:not(:disabled),.btn.gold:hover:not(:disabled){background:var(--accent-hover)}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;background:transparent;border-color:transparent;color:var(--muted)}
+.tabs button:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
+.tabs .on{background:#292f3d;border-color:#353d4d;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+#auth{max-width:420px;padding:26px 24px 24px;margin-top:min(12vh,110px);border:1px solid var(--line);border-radius:22px;background:#171a22eF;box-shadow:0 24px 80px #0005}
+#auth h1{margin-top:4px}
+.err{min-height:1.4em;margin-top:8px;color:#ff7b86;font-size:.88rem}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);
+  border-radius:15px;background:#171a22eF;
+}
+header>div:first-child{min-width:0}
+header #nm{font-weight:750}
+header #rs{color:var(--muted);font-size:.85rem}
+.bal{white-space:nowrap;font-size:1.1rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.bal.up b{animation:up .8s}.bal.dn b{animation:dn .8s}
+@keyframes up{from{color:#4ade80;text-shadow:0 0 12px #4ade80}}
+@keyframes dn{from{color:#ff5c6a;text-shadow:0 0 12px #ff5c6a}}
+.mini{min-height:34px;padding:7px 10px;font-size:.8rem;color:var(--muted)}
+#free{margin:0 0 12px}
+#sys{margin:0 0 8px}
+#nav{
+  position:sticky;top:8px;z-index:5;display:flex;gap:5px;
+  padding:5px;margin:12px 0 16px;border:1px solid var(--line);
+  border-radius:14px;background:#171a22ed;backdrop-filter:blur(14px);
+}
+#nav button{flex:1 0 auto;white-space:nowrap;padding:10px 12px;border-color:transparent;background:transparent;color:var(--muted);font-size:.84rem}
+#nav{overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav button.on{background:#292f3d;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+#nav button:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
+section{animation:pageIn .22s ease-out}
+@keyframes pageIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.rl{
+  padding:18px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(155deg,#1a1e28,#151820 65%);
+  box-shadow:0 16px 40px #0002;
+}
+.wheelbox{position:relative;width:min(340px,78vw);aspect-ratio:1;margin:18px auto 10px}
+.wheelbox canvas{
+  display:block;width:100%;height:100%;border-radius:50%;
+  box-shadow:0 0 0 5px #242b38,0 0 0 7px #f4a34070,0 12px 32px #0007;
+  transition:filter .2s;
+}
+.ptr{
+  position:absolute;left:50%;top:-10px;margin-left:-11px;
+  border:11px solid transparent;border-top:20px solid var(--accent);
+  z-index:2;filter:drop-shadow(0 2px 4px #000);
+}
+.center{
+  position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;text-align:center;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,#171a22 0%,#11141b 75%);
+  border:2px solid #343b4b;box-shadow:0 0 0 5px #11141b;
+}
+.ctTop{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.ctMain{min-height:2.4rem;font:800 2rem/1.2 system-ui;color:#a8afbf;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:3px;align-items:center;justify-content:center;height:40px;margin-top:10px}
+.strip i{width:4px;border-radius:3px;display:block}
+.hist{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:18px;margin:12px 0}
+.hist i{width:14px;height:14px;border-radius:50%;border:2px solid #ffffff24;box-shadow:0 1px 4px #0007}
+.msg{text-align:center;min-height:1.5em;color:var(--accent);font-size:.9rem}
+.amtrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.amtrow input{margin:0}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
+.chips button{padding:8px 4px;font-size:.82rem;color:var(--muted)}
+.mults{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rl .mults button{min-height:58px;background:transparent;border:1px solid var(--c);color:var(--c);font-weight:800;font-size:1rem}
+.mults small{display:block;margin-top:4px;font-size:.72rem;opacity:.8}
+.col{border:1px solid var(--line);border-radius:12px;margin:9px 0;overflow:hidden;background:#11141b}
+.col>button{width:100%;border:0;border-radius:0;display:flex;justify-content:space-between;font-weight:700;color:#fff;text-shadow:0 1px 3px #000a}
+.col ul{list-style:none;margin:0;padding:7px 12px;font-size:.85rem;color:var(--mut)}
+.col li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.col .bank{padding:9px 12px 5px;font-size:.8rem;color:var(--accent)}
+#p-nvuti,#p-coin,#p-cases,#p-slots,#p-blackjack,#p-leaders,#p-profile{
+  padding:18px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(155deg,#1a1e28,#151820 65%);
+  box-shadow:0 16px 40px #0002;
+}
+.big{
+  margin:12px 0 20px;text-align:center;color:var(--accent);
+  font:800 clamp(2.5rem,10vw,3.5rem)/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.08em;font-variant-numeric:tabular-nums;
+}
+#nvTxt{padding:10px;border-radius:10px;background:#11141b;color:var(--muted);font-size:.85rem}
+#nvGo,#cGo,#cDbl,#cvGo,#slGo{margin-top:14px;min-height:48px}
+#cDbl{background:var(--green);color:#06210f}
+#cDbl:hover:not(:disabled){background:#3ad283}
+/* ставка */
+.betbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
+.betbar input{grid-column:1/-1;margin:0}
+/* монета 3D */
+.coinstage{position:relative;height:240px;perspective:800px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:36px}
+.hop{transform-style:preserve-3d}
+.coin3d{position:relative;width:150px;height:150px;transform-style:preserve-3d}
+.rim{position:absolute;inset:0;border-radius:50%;background:#a8661a}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1;font-weight:900}
+.face.heads{transform:translateZ(4px);background:radial-gradient(circle at 35% 30%,#ffe3a8,#f4a340 72%);color:#3a2308;
+  box-shadow:inset 0 0 0 6px #ffffff30,inset 0 0 0 9px #b9701a80}
+.face.tails{transform:rotateX(180deg) translateZ(4px);background:radial-gradient(circle at 35% 30%,#eef2fa,#8d98ad 72%);color:#1b2333;
+  box-shadow:inset 0 0 0 6px #ffffff50,inset 0 0 0 9px #4b566e80}
+.face .ci{font-size:3.6rem}
+.face .cn{font:900 4.2rem/1 Georgia,serif}
+.face .cl{font-size:.8rem;letter-spacing:.14em}
+.cshadow{position:absolute;bottom:26px;left:50%;width:110px;height:14px;margin-left:-55px;border-radius:50%;background:#000;opacity:.4;filter:blur(6px)}
+/* кейсы */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.ccard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px 8px;border-top:3px solid var(--cc);background:#11141b;border-radius:14px}
+.ccard:last-child:nth-child(odd){grid-column:1/-1}
+.ccard .ci{font-size:2.4rem;line-height:1.1}
+.ccard b{font-size:1rem}
+.ccard .pr{color:var(--accent);font-weight:800}
+.ccard small{color:var(--muted);font-size:.74rem}
+.chead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.ctitle{font-size:1.05rem}
+#caseView{--cc:#8b93a7}
+.reel{position:relative;overflow:hidden;height:130px;margin:14px 0 8px;border:1px solid var(--line);border-radius:14px;background:#0e1117}
+.reel::before,.reel::after{content:"";position:absolute;top:0;bottom:0;width:16%;z-index:2;pointer-events:none}
+.reel::before{left:0;background:linear-gradient(90deg,#0e1117,transparent)}
+.reel::after{right:0;background:linear-gradient(270deg,#0e1117,transparent)}
+.reelmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--accent);box-shadow:0 0 12px var(--accent);z-index:3}
+.track{display:flex;padding:7px 0;will-change:transform}
+.ritem{flex:0 0 112px;margin:0 4px;height:116px;border-radius:10px;border:1px solid var(--line);border-bottom:4px solid var(--rc);
+  background:linear-gradient(#1d2230,#151820);box-shadow:inset 0 -26px 22px -20px var(--rc);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .3s,box-shadow .3s}
+.ritem .ric{font-size:1.6rem;line-height:1}
+.ritem b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ritem small{color:var(--muted);font-size:.72rem}
+.ritem.win{transform:scale(1.07);box-shadow:0 0 0 2px var(--rc),0 0 24px var(--rc),inset 0 -26px 22px -20px var(--rc)}
+.plist{display:grid;gap:6px}
+.prow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);
+  border-left:4px solid var(--rc);border-radius:10px;background:#11141b;font-size:.84rem;font-variant-numeric:tabular-nums}
+.prow .rn{color:var(--rc);font-weight:700}
+.prow .pc{color:var(--muted);min-width:3.6em;text-align:right}
+.rtp{margin-top:10px;text-align:center;color:var(--muted);font-size:.78rem}
+/* слоты */
+.reels{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;margin-top:6px;border:1px solid var(--line);border-radius:18px;background:#0e1117}
+.sreel{position:relative;height:204px;overflow:hidden;border-radius:12px;background:#151a24;box-shadow:inset 0 0 0 1px #ffffff0a}
+.sreel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0e1117d9,transparent 32%,transparent 68%,#0e1117d9)}
+.sstrip{will-change:transform}
+.scell{height:68px;display:grid;place-items:center;font-size:2.4rem;line-height:1}
+.scell img{max-width:56px;max-height:56px;object-fit:contain}
+.payline{position:absolute;left:12px;right:12px;top:50%;height:2px;margin-top:-1px;background:var(--accent);opacity:.55;pointer-events:none;z-index:2}
+.scell.hit{animation:hit .5s ease-in-out 4}
+@keyframes hit{50%{transform:scale(1.28);filter:drop-shadow(0 0 12px var(--accent))}}
+.scell.banx{filter:drop-shadow(0 0 10px var(--red));animation:hit .5s ease-in-out 4}
+#slPay td+td,#slPay th+th{text-align:right;font-variant-numeric:tabular-nums}
+.psym{font-size:1.5rem;line-height:1}
+img.psym{height:28px;width:auto;vertical-align:middle}
+/* лента событий */
+.feed{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#151820}
+.feed h3{margin:0 0 8px}
+.feed ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.feed li{display:flex;flex-wrap:wrap;gap:0 4px;align-items:baseline;padding-left:9px;border-left:3px solid var(--rc,#2a3040);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.feed li b{color:var(--text)}
+.feed time{margin-left:auto;padding-left:8px;font-size:.72rem;opacity:.7;white-space:nowrap}
+.fsym{height:1.2em;vertical-align:-.2em}
+table{width:100%;border-collapse:collapse;overflow:hidden}
+thead{background:#202532}
+td,th{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#ffffff06}
+#p-leaders .btn{margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid div{min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:#11141b}
+.grid small{display:block;margin-bottom:5px;color:var(--muted);font-size:.76rem}
+.grid b{font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+footer{text-align:center;font-size:.72rem;color:var(--muted);margin:22px 0 10px}
+@media(max-width:480px){
+  body{padding-top:12px}
+  #auth,#app{width:min(100% - 20px,620px)}
+  #auth{padding:22px 17px;margin-top:8vh}
+  header{gap:7px;padding:10px}
+  header .bal{font-size:1rem}
+  #nav{gap:2px;padding:4px}
+  #nav button{font-size:.76rem;padding:10px 9px}
+  .rl,#p-nvuti,#p-coin,#p-cases,#p-slots,#p-blackjack,#p-leaders,#p-profile{padding:13px;border-radius:16px}
+  .wheelbox{width:min(320px,78vw)}
+  .chips{gap:5px}
+  .chips button{font-size:.75rem;padding:8px 2px}
+  .mults{gap:6px}
+  .mults button{padding:9px 2px!important}
+  td,th{padding:9px 6px;font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Блэкджек */
+.fast-mode *, .fast-mode *::before, .fast-mode *::after{animation-duration:.16s!important;transition-duration:.08s!important}
+.bj-table{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#123b30,#10271f 70%);box-shadow:0 16px 40px #0002}
+.bj-hand{display:flex;flex-wrap:wrap;gap:8px;min-height:112px;margin:12px 0 20px;align-items:center}
+.bj-card{position:relative;box-sizing:border-box;flex:0 0 66px;width:66px;height:96px;border-radius:9px;background:#f4f1e9;color:#171a22;padding:0;font-weight:800;box-shadow:0 4px 10px #0005}
+.bj-card.red{color:#d9364b}.bj-card .rank{position:absolute;left:7px;top:7px;font-size:1.15rem;line-height:1}.bj-card .rank:last-child{left:auto;top:auto;right:7px;bottom:7px;transform:rotate(180deg)}.bj-card .suit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:1.8rem;line-height:1}
+.bj-card.back{background:repeating-linear-gradient(45deg,#26354d,#26354d 6px,#354a68 6px,#354a68 12px);border:3px solid #e8ebf2}
+.bj-info{display:flex;justify-content:space-between;gap:10px;color:#dce7df;font-weight:700}
+.fast-on{border-color:var(--accent)!important;color:var(--accent)!important;background:#f4a34018!important}
+
+</style>
+</head>
+<body>
+<div id="auth">
+  <h1>🎰 Казино для своих</h1>
+  <div class="tabs"><button id="tIn" class="on" onclick="setMode('in')">Вход</button><button id="tUp" onclick="setMode('up')">Регистрация</button></div>
+  <input id="login" placeholder="Логин (латиница, цифры, _)" autocomplete="username">
+  <input id="pass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+  <button id="go" class="btn" onclick="auth()">Войти</button>
+  <div id="err" class="err"></div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div><b id="nm"></b> <span id="rs"></span></div>
+    <div class="bal">🪙 <b id="bal">0</b></div>
+    <button id="fastToggle" class="mini" onclick="toggleFast()">⚡ Быстро: выкл.</button>
+    <button class="mini" onclick="sb.auth.signOut().then(()=>location.reload())">Выйти</button>
+  </header>
+  <button id="free" class="btn gold" hidden onclick="free()">Взять бесплатные 500 монет</button>
+  <div id="sys" class="err"></div>
+  <nav class="tabs" id="nav"></nav>
+
+  <section id="p-roulette">
+    <div class="rl">
+      <div class="wheelbox"><div class="ptr"></div><canvas id="wheel" width="600" height="600"></canvas>
+        <div class="center"><div id="ctTop" class="ctTop">Подключаемся…</div><div id="ctMain" class="ctMain"></div><div id="strip" class="strip"></div></div>
+      </div>
+      <div id="msg" class="msg"></div>
+      <h3>Ставка</h3>
+      <div class="amtrow"><input id="amt" type="number" min="1" step="1" value="5" inputmode="numeric"><button onclick="setAmt('half')">1/2</button><button onclick="setAmt('x2')">x2</button></div>
+      <div class="chips"><button onclick="$('amt').value=''">🗑</button><button onclick="addAmt(10)">10+</button><button onclick="addAmt(100)">100+</button><button onclick="addAmt(1000)">1000+</button><button onclick="setAmt('max')">Всё</button></div>
+      <h3>Поставить</h3>
+      <div id="btns" class="mults"></div>
+      <div id="cols"></div>
+    </div>
+  </section>
+
+  <section id="p-nvuti" hidden>
+    <div id="nvNum" class="big">000000</div>
+    <div class="betbar">
+      <input id="nvAmt" type="number" min="1" step="1" value="10" inputmode="numeric" oninput="nvInfo()">
+      <button onclick="setAmt('min','nvAmt');nvInfo()">Мин</button><button onclick="setAmt('half','nvAmt');nvInfo()">½</button><button onclick="setAmt('x2','nvAmt');nvInfo()">x2</button><button onclick="setAmt('max','nvAmt');nvInfo()">Макс</button>
+    </div>
+    <input id="nvCh" type="range" min="0.1" max="95" step="0.1" value="50" oninput="$('nvChNum').value=this.value;nvInfo()">
+    <input id="nvChNum" type="number" min="0.1" max="95" step="0.1" value="50" oninput="$('nvCh').value=this.value;nvInfo()">
+    <div class="tabs"><button id="nvU" class="on" onclick="nvMode('under')">Меньше</button><button id="nvO" onclick="nvMode('over')">Больше</button></div>
+    <div id="nvTxt" class="msg"></div>
+    <button id="nvGo" class="btn" onclick="nvuti()">Бросить</button>
+    <div id="nvMsg" class="msg"></div>
+    <div id="nvHist" class="hist"></div>
+  </section>
+
+  <section id="p-coin" hidden>
+    <div class="coinstage">
+      <div id="coinHop" class="hop"><div id="coin" class="coin3d">
+        <i class="rim" style="transform:translateZ(-3px)"></i><i class="rim" style="transform:translateZ(-2px)"></i><i class="rim" style="transform:translateZ(-1px)"></i><i class="rim"></i><i class="rim" style="transform:translateZ(1px)"></i><i class="rim" style="transform:translateZ(2px)"></i><i class="rim" style="transform:translateZ(3px)"></i>
+        <div class="face heads"><span class="ci">🦅</span><span class="cl">ОРЁЛ</span></div>
+        <div class="face tails"><span class="cn">1</span><span class="cl">РЕШКА</span></div>
+      </div></div>
+      <div id="coinShadow" class="cshadow"></div>
+    </div>
+    <div class="betbar">
+      <input id="cAmt" type="number" min="1" step="1" value="10" inputmode="numeric">
+      <button onclick="setAmt('min','cAmt')">Мин</button><button onclick="setAmt('half','cAmt')">½</button><button onclick="setAmt('x2','cAmt')">x2</button><button onclick="setAmt('max','cAmt')">Макс</button>
+    </div>
+    <div class="tabs"><button id="cH" class="on" onclick="coinSide('heads')">Орёл</button><button id="cT" onclick="coinSide('tails')">Решка</button></div>
+    <div id="cMsg" class="msg"></div>
+    <button id="cGo" class="btn" onclick="coin()">Бросить (x1.95)</button>
+    <button id="cDbl" class="btn" hidden onclick="coinDouble()"></button>
+  </section>
+
+  <section id="p-cases" hidden>
+    <div id="caseGrid" class="cgrid"></div>
+    <div id="caseView" hidden>
+      <div class="chead"><button id="cvBack" class="mini" onclick="caseBack()">← Все кейсы</button><div class="ctitle"><span id="cvIcon"></span> <b id="cvName"></b></div></div>
+      <div id="reel" class="reel"><div class="reelmark"></div><div id="reelTrack" class="track"></div></div>
+      <div id="cvMsg" class="msg"></div>
+      <button id="cvGo" class="btn" onclick="openCase()">Открыть</button>
+      <h3>Призы и шансы</h3>
+      <div id="cvPrizes" class="plist"></div>
+      <div id="cvRtp" class="rtp"></div>
+    </div>
+  </section>
+
+  <section id="p-slots" hidden>
+    <div id="reels" class="reels">
+      <div class="sreel"><div class="sstrip"></div></div><div class="sreel"><div class="sstrip"></div></div><div class="sreel"><div class="sstrip"></div></div>
+      <div class="payline"></div>
+    </div>
+    <div id="slMsg" class="msg"></div>
+    <div class="betbar">
+      <input id="slAmt" type="number" min="1" step="1" value="10" inputmode="numeric">
+      <button onclick="setAmt('min','slAmt')">Мин</button><button onclick="setAmt('half','slAmt')">½</button><button onclick="setAmt('x2','slAmt')">x2</button><button onclick="setAmt('max','slAmt')">Макс</button>
+    </div>
+    <button id="slGo" class="btn" onclick="slots()">Крутить</button>
+    <h3>Таблица выплат</h3>
+    <table id="slPay"><thead><tr><th>Символ</th><th>Два</th><th>Три (джекпот)</th></tr></thead><tbody id="slPayBody"></tbody></table>
+    <div id="slRtp" class="rtp"></div>
+  </section>
+
+  <section id="p-blackjack" hidden>
+    <div class="bj-table">
+      <div class="bj-info"><span>Дилер</span><span id="bjDealerValue">—</span></div>
+      <div id="bjDealer" class="bj-hand"></div>
+      <div class="bj-info"><span>Ты</span><span id="bjPlayerValue">—</span></div>
+      <div id="bjPlayer" class="bj-hand"></div>
+      <div id="bjMsg" class="msg">Сделай ставку и начни игру</div>
+      <div class="betbar">
+        <input id="bjAmt" type="number" min="1" step="1" value="25" inputmode="numeric">
+        <button onclick="setAmt('min','bjAmt')">Мин</button><button onclick="setAmt('half','bjAmt')">½</button><button onclick="setAmt('x2','bjAmt')">x2</button><button onclick="setAmt('max','bjAmt')">Макс</button>
+      </div>
+      <button id="bjStart" class="btn" onclick="blackjack('start')">Начать игру</button>
+      <div class="grid" style="margin-top:8px">
+        <button id="bjHit" onclick="blackjack('hit')" disabled>Ещё карту</button>
+        <button id="bjStand" onclick="blackjack('stand')" disabled>Хватит</button>
+      </div>
+      <div class="rtp">Блэкджек: натуральные 21 выплачивают x2.5, обычная победа — x2, ничья — возврат ставки. Дилер останавливается на 17.</div>
+    </div>
+  </section>
+
+  <section id="p-leaders" hidden>
+    <table><thead><tr><th>#</th><th>Игрок</th><th>Баланс</th></tr></thead><tbody id="lb"></tbody></table>
+    <button class="btn" onclick="loadLeaders()">Обновить</button>
+  </section>
+
+  <section id="p-profile" hidden><div id="stats" class="grid"></div></section>
+  <div class="feed"><h3>Лента событий</h3><ul id="feedList"><li>Загрузка…</li></ul></div>
+  <footer>Это шутка. Монеты ненастоящие, ничего не выиграть и не проиграть.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== КОНФИГ ===== */
+const SUPABASE_URL = 'https://vdnybqixmgtqcltyghgf.supabase.co/';
+const SUPABASE_KEY = 'sb_publishable_uEveQkx98nSXSNJmin6jhg_AekwNbEi'; // anon public key
+const EMAIL_DOMAIN = 'gmail.com'; // нужен реальный домен с почтовым сервером, письма не отправляются
+const CYCLE = 30, BET_END = 18, SPIN_END = 25, FREE_COINS = 500;
+const TYPES = {gray:['x2','#7b8190'],orange:['x3','#f4a340'],red:['x5','#ef4a55'],green:['x50','#2fbf71']};
+
+/* ===== КОНФИГ ИГР (клиент) ===== */
+// Символы слотов. Порядок = idx в таблице slot_symbols (от частых к редким). Всего 6, плюс «Бан» (idx 6).
+// Вместо эмодзи можно указать картинку: 'img/pepe.png', 'https://…/meme.png' или data:-ссылку.
+const SYMBOLS = ['🍒', '🍋', '🔔', '⭐', '💎', '7️⃣'];
+const BAN_SYMBOL = '🚫';
+let banIdx = SYMBOLS.length;   // idx «Бана», уточняется из БД
+// Редкости: [название, цвет]. Призы кейсов и шансы лежат в БД (schema3.sql, секция КОНФИГ), сюда подгружаются сами.
+const RARITY = { common: ['Обычный', '#8f98a9'], rare: ['Редкий', '#4c8dff'], epic: ['Эпический', '#a855f7'], legendary: ['Легендарный', '#f4a340'], mythic: ['Мифический', '#ff4d6d'] };
+const CASE_STYLE = { bronze: ['🥉', '#cd7f32'], silver: ['🥈', '#c0c8d8'], gold: ['🥇', '#f4c542'], platinum: ['💠', '#6ee7f9'], diamond: ['💎', '#a78bfa'] };
+
+/* ===== ОБЩЕЕ ===== */
+const sb = supabase.createClient(SUPABASE_URL.trim().replace(/\/(rest|auth)\/v1.*$/, '').replace(/\/+$/, ''), SUPABASE_KEY.trim());
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const fmt = n => Number(n).toLocaleString('ru-RU');
+const ease = p => 1 - Math.pow(1 - p, 3);
+let fastMode = false;
+const animMs = ms => fastMode ? Math.max(100, Math.round(ms * 0.28)) : ms;
+function toggleFast() {
+  fastMode = !fastMode;
+  document.body.classList.toggle('fast-mode', fastMode);
+  $('fastToggle').classList.toggle('fast-on', fastMode);
+  $('fastToggle').textContent = fastMode ? '⚡ Быстро: вкл.' : '⚡ Быстро: выкл.';
+}
+const tp = t => TYPES[t] || ['?', '#555b6b'];
+const angleOf = i => (360 - (i + 0.5) * 360 / (sectors.length || 54)) % 360;
+let uid, me, sectors = [], offset = 0, idxs = {}, final = {}, hist = [], bets = [], shown = 0;
+let curRound = -1, syncedRound = -1, resultShown = -1, started = false, lbTimer;
+function fail(w, e) { $('sys').textContent = w + ': ' + ((e && e.message) || e); console.error(w, e); }
+const now = () => (Date.now() + offset) / 1000;
+
+/* ===== ВХОД ===== */
+let mode = 'in';
+function setMode(m) { mode = m; $('tIn').classList.toggle('on', m === 'in'); $('tUp').classList.toggle('on', m === 'up'); $('go').textContent = m === 'in' ? 'Войти' : 'Создать аккаунт'; }
+function showErr(t) { $('err').textContent = t; }
+async function auth() {
+  const u = $('login').value.trim().toLowerCase(), p = $('pass').value;
+  showErr('');
+  if (!/^[a-z0-9_]{3,16}$/.test(u)) return showErr('Логин: 3–16 символов, латиница, цифры или _');
+  if (p.length < 6) return showErr('Пароль короче 6 символов');
+  const email = 'casino.' + u + '@' + EMAIL_DOMAIN;
+  try {
+    const r = mode === 'up'
+      ? await sb.auth.signUp({ email, password: p, options: { data: { username: u } } })
+      : await sb.auth.signInWithPassword({ email, password: p });
+    if (r.error) { const t = r.error.message; return showErr(/already|registered|duplicate/i.test(t) ? 'Логин занят' : /invalid login|credentials/i.test(t) ? 'Неверный логин или пароль' : t); }
+    if (!r.data.session) return showErr('Отключи «Confirm email» в настройках Supabase');
+  } catch (e) { showErr('Нет связи с сервером. Попробуй ещё раз'); }
+}
+sb.auth.onAuthStateChange((ev, s) => { if (s && !started) { uid = s.user.id; start(); } });
+sb.auth.getSession().then(({ data }) => { if (data.session && !started) { uid = data.session.user.id; start(); } });
+
+/* ===== ПРОФИЛЬ И БАЛАНС ===== */
+async function loadMe() {
+  const { data, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
+  if (error) return fail('Профиль не загрузился', error);
+  if (!data) return fail('Профиль не найден', 'выполни fix.sql в Supabase');
+  me = data;
+  $('nm').textContent = me.username; $('rs').textContent = '💀 ' + me.resets;
+  $('free').hidden = me.balance >= 5;
+  tween(me.balance);
+  const rows = [['Баланс', fmt(me.balance)], ['🏆 Максимум за всё время', fmt(me.max_balance)], ['💀 Обнулений', me.resets], ['Всего ставок', me.total_bets], ['Всего побед', me.total_wins], ['Серия побед', me.win_streak], ['Лучший выигрыш', fmt(me.biggest_win)], ['Худший проигрыш', fmt(me.biggest_loss)], ['Лучший множитель', 'x' + me.best_multiplier]];
+  $('stats').replaceChildren(...rows.map(([k, v]) => { const d = el('div'); d.append(el('small', '', k), el('b', '', v)); return d; }));
+}
+function tween(to) {
+  const from = shown, t0 = performance.now(), box = $('bal').parentElement;
+  if (to !== from) { box.classList.remove('up', 'dn'); void box.offsetWidth; box.classList.add(to > from ? 'up' : 'dn'); }
+  const step = ts => { const k = Math.min(1, (ts - t0) / 600); shown = Math.round(from + (to - from) * k); $('bal').textContent = fmt(shown); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+async function free() { await sb.rpc('claim_free_coins'); loadMe(); }
+
+/* ===== НАВИГАЦИЯ ===== */
+const PAGES = [['roulette', 'Рулетка'], ['nvuti', 'Nvuti'], ['coin', 'Монетка'], ['cases', 'Кейсы'], ['slots', 'Слоты'], ['blackjack', 'Блэкджек'], ['leaders', 'Лидеры'], ['profile', 'Профиль']];
+function show(p) {
+  PAGES.forEach(([k]) => { $('p-' + k).hidden = k !== p; });
+  [...$('nav').children].forEach((b, i) => b.classList.toggle('on', PAGES[i][0] === p));
+  clearInterval(lbTimer);
+  if (p === 'leaders') { loadLeaders(); lbTimer = setInterval(loadLeaders, 10000); }
+  if (p === 'profile') loadMe();
+}
+async function loadLeaders() {
+  const { data } = await sb.from('profiles').select('username,balance,resets').order('balance', { ascending: false }).limit(50);
+  $('lb').replaceChildren(...(data || []).map((p, i) => { const tr = el('tr'); tr.append(el('td', '', i + 1), el('td', '', p.username + ' 💀 ' + p.resets), el('td', '', fmt(p.balance))); return tr; }));
+}
+
+/* ===== РУЛЕТКА ===== */
+function drawWheel() {
+  const c = $('wheel'), x = c.getContext('2d'), R = c.width / 2, a = 2 * Math.PI / sectors.length;
+  x.clearRect(0, 0, c.width, c.height); x.lineWidth = R * 0.07;
+  sectors.forEach(s => {
+    const st = -Math.PI / 2 + s.idx * a;
+    x.beginPath(); x.arc(R, R, R * 0.93, st + a * 0.15, st + a * 0.85); x.strokeStyle = tp(s.type)[1]; x.stroke();
+  });
+  x.beginPath(); x.arc(R, R, R * 0.78, 0, 7); x.lineWidth = 2; x.strokeStyle = '#2a3040'; x.stroke();
+}
+function initStrip() {
+  if (!sectors.length) return;
+  stripSig = '';
+  const n = sectors.length;
+  $('strip').replaceChildren(...Array.from({ length: 31 }, (_, k) => { const i = el('i'); i.style.height = (14 + (k * 7 % 5) * 5) + 'px'; i.style.background = '#4a5163'; return i; }));
+}
+async function sync() {
+  const { data, error } = await sb.rpc('roulette_state');
+  if (error || !data) return fail('Рулетка недоступна', error || 'нет ответа');
+  offset = data.now * 1000 - Date.now();
+  hist = data.last || [];
+  hist.forEach(h => { idxs[h.id] = h.idx; final[h.id] = angleOf(h.idx); });
+}
+let stripSig = '';
+function renderHist(r, ph) {
+  const list = hist.filter(h => h.id < r || ph >= SPIN_END).sort((a, b) => b.id - a.id);
+  const sig = list.map(h => h.id).join();
+  if (sig === stripSig) return;
+  stripSig = sig;
+  [...$('strip').children].forEach((b, n) => {
+    const h = list.length ? list[n % list.length] : null;
+    b.style.background = h && sectors[h.idx] ? tp(sectors[h.idx].type)[1] : '#4a5163';
+  });
+}
+async function loadBets() {
+  if (curRound < 0 || !sectors.length) return;
+  const { data } = await sb.from('roulette_bets').select('*').eq('round_id', curRound);
+  bets = data || [];
+  renderCols();
+}
+function renderCols() {
+  const total = sectors.length || 54;
+  $('btns').replaceChildren(...Object.keys(TYPES).map(t => {
+    const mine = bets.filter(b => b.type === t && b.user_id === uid).reduce((a, b) => a + Number(b.amount), 0);
+    const b = el('button', '', TYPES[t][0]); b.dataset.bet = t; b.style.setProperty('--c', TYPES[t][1]);
+    if (mine) b.append(el('small', '', fmt(mine)));
+    b.onclick = () => placeBet(t);
+    return b;
+  }));
+  $('cols').replaceChildren(...Object.keys(TYPES).map(t => {
+    const sec = sectors.filter(s => s.type === t), mine = bets.filter(b => b.type === t), bank = mine.reduce((a, b) => a + Number(b.amount), 0);
+    const box = el('div', 'col'); box.style.borderLeft = '4px solid ' + TYPES[t][1];
+    const ul = el('ul'); mine.forEach(b => { const li = el('li'); li.append(el('span', '', b.username + ' 💀 ' + b.resets), el('b', '', fmt(b.amount))); ul.append(li); });
+    box.append(el('div', 'bank', TYPES[t][0] + ' · шанс ' + (sec.length / total * 100).toFixed(1) + '% · банк ' + fmt(bank) + ' · игроков ' + mine.length), ul);
+    return box;
+  }));
+}
+function addAmt(n) { $('amt').value = (Math.floor(+$('amt').value) || 0) + n; }
+function setAmt(k, id = 'amt') {
+  const v = Math.floor(+$(id).value) || 1, b = me ? me.balance : 1;
+  $(id).value = k === 'min' ? 1 : k === 'half' ? Math.max(1, Math.floor(v / 2)) : k === 'x2' ? Math.min(b, v * 2) : Math.max(1, b);
+}
+async function placeBet(t) {
+  const a = Number($('amt').value);
+  if (!Number.isInteger(a) || a < 1) return say('Ставка — целое число от 1');
+  if (me && a > me.balance) return say('Недостаточно монет');
+  const { error } = await sb.rpc('roulette_place_bet', { p_type: t, p_amount: a });
+  if (error) return say(error.message);
+  say(''); loadMe(); loadBets();
+}
+function say(t) { $('msg').textContent = t; }
+async function onResult(r) {
+  await loadMe();
+  const { data } = await sb.from('roulette_bets').select('amount,payout').eq('round_id', r).eq('user_id', uid);
+  if (!data || !data.length) return;
+  const put = data.reduce((a, b) => a + Number(b.amount), 0), got = data.reduce((a, b) => a + Number(b.payout || 0), 0);
+  say(got > put ? 'Вы выиграли ' + fmt(got - put) : got === put ? 'Вы в нуле' : 'Вы проиграли ' + fmt(put - got));
+}
+function frame() {
+  const t = now(), r = Math.floor(t / CYCLE), ph = t - r * CYCLE;
+  if (r !== curRound) { curRound = r; bets = []; renderCols(); loadBets(); if (ph < BET_END) say(''); }
+  if (ph >= BET_END + 0.3 && syncedRound !== r) { syncedRound = r; sync(); }
+  let prev = 0; for (const k in final) if (+k < r) prev = final[k];
+  let ang = prev;
+  if (idxs[r] != null && ph >= BET_END) {
+    const d = ((final[r] - prev) % 360 + 360) % 360;
+    ang = ph < SPIN_END ? prev + ease((ph - BET_END) / (SPIN_END - BET_END)) * (1800 + d) : prev + 1800 + d;
+  }
+  $('wheel').style.transform = 'rotate(' + ang + 'deg)';
+  const open = ph < BET_END;
+  const top = $('ctTop'), main = $('ctMain'), k = Math.round((BET_END - ph) / BET_END * 31);
+  main.style.color = '';
+  if (open) { top.textContent = 'До начала игры'; main.textContent = (BET_END - ph).toFixed(1); }
+  else if (ph < SPIN_END) { top.textContent = 'Крутим…'; main.textContent = ''; }
+  else { const sc = sectors[idxs[r]]; top.textContent = 'Выпало'; main.textContent = sc ? tp(sc.type)[0] : ''; if (sc) main.style.color = tp(sc.type)[1]; }
+  [...$('strip').children].forEach((b, n) => { b.style.opacity = open && n < k ? 1 : 0.25; });
+  document.querySelectorAll('#btns [data-bet]').forEach(b => b.disabled = !open);
+  if (ph >= SPIN_END && idxs[r] != null && resultShown !== r) { resultShown = r; onResult(r); }
+  renderHist(r, ph);
+  requestAnimationFrame(frame);
+}
+/* ===== NVUTI ===== */
+let nvM = 'under';
+function nvMode(m) { nvM = m; $('nvU').classList.toggle('on', m === 'under'); $('nvO').classList.toggle('on', m === 'over'); nvInfo(); }
+function nvInfo() {
+  const c = Math.min(95, Math.max(0.1, +$('nvCh').value || 50)), b = Math.floor(+$('nvAmt').value) || 0, m = 99 / c, thr = Math.round(c * 10000);
+  const cond = nvM === 'under' ? 'число меньше ' + fmt(thr) : 'число больше ' + fmt(999999 - thr);
+  $('nvTxt').textContent = 'Выигрыш, если ' + cond + ' · x' + m.toFixed(2) + ' · выплата ' + fmt(Math.floor(b * m));
+}
+function nvSay(t) { $('nvMsg').textContent = t; }
+function spinNum(final) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    const s = ts => {
+      if (ts - t0 >= animMs(1200)) { $('nvNum').textContent = String(final).padStart(6, '0'); return res(); }
+      $('nvNum').textContent = String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+      requestAnimationFrame(s);
+    };
+    requestAnimationFrame(s);
+  });
+}
+async function nvuti() {
+  const bet = Number($('nvAmt').value), ch = Math.round(+$('nvCh').value * 10) / 10;
+  if (!Number.isInteger(bet) || bet < 1) return nvSay('Ставка — целое число от 1');
+  if (me && bet > me.balance) return nvSay('Недостаточно монет');
+  $('nvGo').disabled = true; nvSay('');
+  const { data, error } = await sb.rpc('nvuti_play', { p_bet: bet, p_chance: ch, p_mode: nvM });
+  if (error) { $('nvGo').disabled = false; return nvSay(error.message); }
+  await spinNum(data.roll);
+  const pill = el('i'); pill.style.background = data.win ? '#2ecc71' : '#e63946'; pill.title = fmt(data.roll);
+  $('nvHist').prepend(pill); while ($('nvHist').children.length > 10) $('nvHist').lastChild.remove();
+  nvSay(data.win ? 'Выигрыш +' + fmt(data.pay - bet) : 'Проигрыш −' + fmt(bet));
+  await loadMe(); $('nvGo').disabled = false;
+}
+
+/* ===== ЛЕНТА СОБЫТИЙ ===== */
+let busy = 0, feedDirty = false;   // пока идёт анимация, ленту не обновляем, чтобы не спойлерить результат
+function busyEnd() { busy = Math.max(0, busy - 1); if (!busy && feedDirty) { feedDirty = false; loadFeed(); } }
+function scheduleFeed() { if (busy) feedDirty = true; else loadFeed(); }
+const rarityOf = r => RARITY[r] || ['?', '#555b6b'];
+const fmtMult = m => 'x' + (+Number(m).toFixed(2));
+const fmtChance = p => (p < 0.1 ? p.toFixed(3) : p < 1 ? p.toFixed(2) : p.toFixed(1)) + '%';
+const isImg = s => /^(https?:|data:|\.{0,2}\/)|\.(png|jpe?g|gif|webp|svg)$/i.test(s);
+const symStr = i => (i === banIdx ? BAN_SYMBOL : SYMBOLS[i]) || '?';
+function symNode(i, cls) {
+  const s = symStr(i);
+  if (!isImg(s)) return el('span', cls, s);
+  const n = el('img', cls); n.src = s; n.alt = ''; n.draggable = false; return n;
+}
+function feedEligible(e) {
+  const d = e.data || {}, bet = Number(d.bet || d.price || 0), mult = Number(d.mult || (bet > 0 ? Number(e.amount) / bet : 0));
+  const profit = Number(e.amount) - bet;
+  return profit > 0 && (mult > 5 || profit >= 5000);
+}
+async function loadFeed() {
+  const { data, error } = await sb.from('events').select('*').order('id', { ascending: false }).limit(100);
+  if (error) return;
+  const rows = (data || []).filter(feedEligible).slice(0, 15);
+  $('feedList').replaceChildren(...(rows.length ? rows.map(feedRow) : [el('li', '', 'Пока тихо… Крупных выигрышей ещё не было')]));
+}
+function feedRow(e) {
+  const li = el('li'), d = e.data || {}, who = el('b', '', e.username), sum = el('b', '', fmt(e.amount) + ' 🪙');
+  const tm = el('time', '', new Date(e.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+  const mult = fmtMult(d.mult || (Number(d.bet) ? Number(e.amount) / Number(d.bet) : 0));
+  li.style.setProperty('--rc', '#f4a340');
+  if (e.kind === 'case') {
+    const ct = caseTypes.find(c => c.id === d.case), [rn, rc] = rarityOf(d.rarity), r = el('b', '', rn);
+    li.style.setProperty('--rc', rc); r.style.color = rc;
+    li.append('🎁 ', who, ' выбил ', r, ' приз ', sum, ' (' + mult + ') из кейса «' + (ct ? ct.name : d.case) + '»', tm);
+  } else if (e.kind === 'jackpot') {
+    const sy = el('span'); for (let k = 0; k < 3; k++) sy.append(symNode(d.sym, 'fsym'));
+    li.append('🎰 ', who, ' сорвал джекпот ', sy, ' ', sum, ' (' + mult + ')', tm);
+  } else {
+    const labels = { blackjack: '🃏 выиграл в блэкджек', roulette: '🎡 выиграл в рулетке', coin: '🪙 выиграл в монетке', nvuti: '🎲 выиграл в Nvuti', slots: '🎰 выиграл в слотах' };
+    li.append(labels[e.kind] || '🏆 ', who, ' ', sum, ' (' + mult + ')', tm);
+  }
+  return li;
+}
+
+/* ===== КОНФИГ ИЗ БД ===== */
+let caseTypes = [], slotCfg = [], curCase = null;
+async function loadConfig() {
+  const [a, b, c] = await Promise.all([
+    sb.from('case_types').select('*').order('sort'),
+    sb.from('case_prizes').select('*').order('idx'),
+    sb.from('slot_symbols').select('*').order('idx')]);
+  const err = a.error || b.error || c.error;
+  if (err || !a.data.length || !c.data.length) return fail('Кейсы и слоты не загрузились', err || 'таблицы пусты, выполни schema3.sql в Supabase');
+  caseTypes = a.data.map(t => {
+    const prizes = b.data.filter(p => p.case_id === t.id).map(p => ({ idx: p.idx, mult: Number(p.mult), rarity: p.rarity, weight: Number(p.weight), pay: Math.floor(Number(t.price) * Number(p.mult) + 1e-9) }));
+    const total = prizes.reduce((x, p) => x + p.weight, 0);
+    prizes.forEach(p => { p.chance = p.weight / total * 100; });
+    return { id: t.id, name: t.name, price: Number(t.price), prizes, total, rtp: prizes.reduce((x, p) => x + p.mult * p.weight, 0) / total };
+  });
+  slotCfg = c.data.map(x => ({ idx: x.idx, weight: Number(x.weight), pair: Number(x.pair_mult), triple: Number(x.triple_mult), ban: x.is_ban }));
+  const ban = slotCfg.find(x => x.ban); banIdx = ban ? ban.idx : SYMBOLS.length;
+  if (slotCfg.length !== SYMBOLS.length + 1) fail('Слоты', 'в SYMBOLS ' + SYMBOLS.length + ' символов, а в slot_symbols ' + (slotCfg.length - 1) + ' + бан');
+  renderCaseGrid(); renderSlotPay(); initReels();
+}
+
+/* ===== КЕЙСЫ ===== */
+const ITEM_W = 120, REEL_N = 56, REEL_WIN = 48;   // ширина элемента ленты, длина ленты, позиция приза
+let caseBusy = false; const reelState = {};
+const cstyle = id => CASE_STYLE[id] || ['📦', '#8b93a7'];
+function pickW(c) { let r = Math.random() * c.total; for (const p of c.prizes) { r -= p.weight; if (r < 0) return p; } return c.prizes[c.prizes.length - 1]; }
+function renderCaseGrid() {
+  $('caseGrid').replaceChildren(...caseTypes.map(c => {
+    const [ic, col] = cstyle(c.id), b = el('button', 'ccard'), ms = c.prizes.map(p => p.mult);
+    b.style.setProperty('--cc', col);
+    b.append(el('span', 'ci', ic), el('b', '', c.name), el('span', 'pr', fmt(c.price) + ' 🪙'), el('small', '', fmtMult(Math.min(...ms)) + ' – ' + fmtMult(Math.max(...ms))));
+    b.onclick = () => openCaseView(c.id);
+    return b;
+  }));
+}
+function openCaseView(id) {
+  const c = caseTypes.find(x => x.id === id); if (!c) return;
+  curCase = c; const [ic, col] = cstyle(c.id);
+  $('caseGrid').hidden = true; $('caseView').hidden = false; $('caseView').style.setProperty('--cc', col);
+  $('cvIcon').textContent = ic; $('cvName').textContent = c.name + ' кейс';
+  $('cvGo').textContent = 'Открыть за ' + fmt(c.price) + ' 🪙'; cvSay('');
+  $('cvPrizes').replaceChildren(...[...c.prizes].sort((x, y) => y.mult - x.mult).map(p => {
+    const [rn, rc] = rarityOf(p.rarity), r = el('div', 'prow'); r.style.setProperty('--rc', rc);
+    r.append(el('span', 'rn', rn), el('b', '', fmtMult(p.mult)), el('span', '', fmt(p.pay) + ' 🪙'), el('span', 'pc', fmtChance(p.chance)));
+    return r;
+  }));
+  $('cvRtp').textContent = 'Возврат игрокам ≈ ' + (c.rtp * 100).toFixed(1) + '%';
+  buildIdle(c);
+}
+function caseBack() { if (caseBusy) return; curCase = null; $('caseView').hidden = true; $('caseGrid').hidden = false; }
+function cvSay(t, color) { $('cvMsg').textContent = t; $('cvMsg').style.color = color || ''; }
+function reelItem(p) {
+  const d = el('div', 'ritem'); d.style.setProperty('--rc', rarityOf(p.rarity)[1]);
+  d.append(el('span', 'ric', '🪙'), el('b', '', fmt(p.pay)), el('small', '', fmtMult(p.mult)));
+  return d;
+}
+const centerX = (i, jit = 0) => i * ITEM_W + ITEM_W / 2 - $('reel').clientWidth / 2 + jit;
+function buildIdle(c) {
+  const st = reelState[c.id] || (reelState[c.id] = { items: Array.from({ length: 9 }, () => pickW(c)), jit: 0 });
+  $('reelTrack').replaceChildren(...st.items.map(reelItem));
+  $('reelTrack').style.transform = 'translateX(' + -centerX(4, st.jit) + 'px)';
+}
+function spinReel(c, win) {
+  const st = reelState[c.id], track = $('reelTrack');
+  const items = st.items.slice(); while (items.length < REEL_N) items.push(pickW(c));
+  items[REEL_WIN] = win;
+  track.replaceChildren(...items.map(reelItem));
+  const jit = (Math.random() - 0.5) * 80, from = -centerX(4, st.jit), to = -centerX(REEL_WIN, jit);
+  track.style.transform = 'translateX(' + from + 'px)';
+  const anim = track.animate([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }], { duration: animMs(6500), easing: 'cubic-bezier(.12,.6,.08,1)', fill: 'forwards' });
+  return anim.finished.catch(() => {}).then(() => {
+    track.style.transform = 'translateX(' + to + 'px)'; anim.cancel();
+    track.children[REEL_WIN].classList.add('win');
+    reelState[c.id] = { items: items.slice(REEL_WIN - 4, REEL_WIN + 5), jit };   // следующий спин начнётся с того же места
+  });
+}
+async function openCase() {
+  const c = curCase; if (!c || caseBusy) return;
+  if (me && c.price > me.balance) return cvSay('Недостаточно монет');
+  caseBusy = true; busy++; $('cvGo').disabled = true; $('cvBack').disabled = true; cvSay('');
+  try {
+    const { data, error } = await sb.rpc('case_open', { p_case: c.id });
+    if (error) return cvSay(error.message);
+    const win = c.prizes.find(p => p.idx === data.prize) || { idx: data.prize, mult: data.mult, rarity: data.rarity, weight: 1, pay: data.pay };
+    await spinReel(c, win);
+    const [rn, rc] = rarityOf(win.rarity), net = win.pay - c.price;
+    cvSay(rn + ': ' + fmt(win.pay) + ' 🪙 (' + fmtMult(win.mult) + ') · ' + (net > 0 ? 'плюс ' + fmt(net) : net === 0 ? 'в ноль' : 'минус ' + fmt(-net)), rc);
+    await loadMe();
+  } finally {
+    caseBusy = false; busyEnd(); $('cvGo').disabled = false; $('cvBack').disabled = false; loadFeed();
+  }
+}
+
+/* ===== СЛОТЫ ===== */
+const CELL = 68;   // высота ячейки барабана, синхронно с .scell
+let reelCur = [], slBusy = false;
+const slotPool = () => Math.floor(Math.random() * (slotCfg.length || SYMBOLS.length + 1));
+function cellNode(i) { const c = el('div', 'scell'); c.append(symNode(i)); return c; }
+const strips = () => [...document.querySelectorAll('#reels .sstrip')];
+function initReels() {
+  reelCur = [0, 1, 2].map(() => [slotPool(), slotPool(), slotPool()]);
+  strips().forEach((st, i) => { st.replaceChildren(...reelCur[i].map(cellNode)); st.style.transform = ''; });
+}
+function spinStrip(st, i, finalIdx) {
+  const cells = [...reelCur[i]];
+  for (let k = 0; k < 16 + i * 9; k++) cells.push(slotPool());
+  cells.push(slotPool(), finalIdx, slotPool());
+  st.replaceChildren(...cells.map(cellNode));
+  const dist = (cells.length - 3) * CELL;
+  const a = st.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + -dist + 'px)' }], { duration: animMs(1700 + i * 650), easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
+  return a.finished.catch(() => {}).then(() => {
+    reelCur[i] = cells.slice(-3);
+    a.cancel(); st.replaceChildren(...reelCur[i].map(cellNode)); st.style.transform = '';
+  });
+}
+function slSay(t, color) { $('slMsg').textContent = t; $('slMsg').style.color = color || ''; }
+function renderSlotPay() {
+  const T = slotCfg.reduce((x, s) => x + s.weight, 0), pr = slotCfg.map(s => s.weight / T), n = slotCfg.length;
+  let rtp = 0;
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) for (let c = 0; c < n; c++) {
+    if (slotCfg[a].ban || slotCfg[b].ban || slotCfg[c].ban) continue;
+    const p = pr[a] * pr[b] * pr[c];
+    if (a === b && b === c) rtp += p * slotCfg[a].triple; else if (a === b || a === c) rtp += p * slotCfg[a].pair; else if (b === c) rtp += p * slotCfg[b].pair;
+  }
+  const rows = slotCfg.filter(s => !s.ban).map(s => { const tr = el('tr'), td = el('td'); td.append(symNode(s.idx, 'psym')); tr.append(td, el('td', '', fmtMult(s.pair)), el('td', '', fmtMult(s.triple))); return tr; });
+  const ban = slotCfg.find(s => s.ban), tr = el('tr'), t1 = el('td'), t2 = el('td', '', 'Бан обнуляет выигрыш раунда · шанс ' + fmtChance(ban.weight / T * 100) + ' на барабан');
+  t1.append(symNode(ban.idx, 'psym')); t2.colSpan = 2; t2.style.textAlign = 'left'; tr.append(t1, t2); rows.push(tr);
+  $('slPayBody').replaceChildren(...rows);
+  $('slRtp').textContent = 'Возврат игрокам ≈ ' + (rtp * 100).toFixed(1) + '%';
+}
+async function slots() {
+  if (slBusy) return;
+  const bet = Number($('slAmt').value);
+  if (!Number.isInteger(bet) || bet < 1) return slSay('Ставка — целое число от 1');
+  if (me && bet > me.balance) return slSay('Недостаточно монет');
+  slBusy = true; busy++; $('slGo').disabled = true; slSay('');
+  strips().forEach(st => [...st.children].forEach(c => c.classList.remove('hit', 'banx')));
+  try {
+    const { data, error } = await sb.rpc('slots_play', { p_bet: bet });
+    if (error) return slSay(error.message);
+    await Promise.all(strips().map((st, i) => spinStrip(st, i, data.reels[i])));
+    const mid = strips().map(st => st.children[1]), net = data.pay - bet;
+    if (data.kind === 'jackpot') mid.forEach(c => c.classList.add('hit'));
+    else if (data.kind === 'pair') data.reels.forEach((r, i) => { if (r === data.sym) mid[i].classList.add('hit'); });
+    else if (data.kind === 'ban') data.reels.forEach((r, i) => { if (r === banIdx) mid[i].classList.add('banx'); });
+    if (data.kind === 'jackpot') slSay('ДЖЕКПОТ! ' + fmt(data.pay) + ' 🪙 (' + fmtMult(data.mult) + ')', '#f4a340');
+    else if (data.kind === 'pair') slSay(net > 0 ? 'Пара: +' + fmt(net) + ' (' + fmtMult(data.mult) + ')' : 'Пара: ставка возвращена', '#2fbf71');
+    else if (data.kind === 'ban') slSay(data.nullified ? 'Бан сжёг выигрыш! −' + fmt(bet) : 'Выпал Бан. Проигрыш −' + fmt(bet), '#ef4a55');
+    else slSay('Проигрыш −' + fmt(bet));
+    await loadMe();
+  } finally {
+    slBusy = false; busyEnd(); $('slGo').disabled = false; loadFeed();
+  }
+}
+
+/* ===== ОРЁЛ / РЕШКА ===== */
+let cSide = 'heads', cBusy = false, coinRot = 0, cChain = null;   // cChain: доступное удвоение {pay, left}
+function coinSide(s) { cSide = s; $('cH').classList.toggle('on', s === 'heads'); $('cT').classList.toggle('on', s === 'tails'); dblLabel(); }
+function dblLabel() {
+  $('cDbl').hidden = !cChain;
+  if (cChain) $('cDbl').textContent = 'Удвоить: ' + fmt(cChain.pay) + ' 🪙 на ' + (cSide === 'heads' ? 'орла' : 'решку') + ' · осталось ' + cChain.left;
+}
+function flipCoin(result) {
+  const coin = $('coin'), dur = animMs(1800), target = Math.ceil(coinRot / 360) * 360 + 360 * 5 + (result === 'heads' ? 0 : 180);
+  $('coinHop').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-70px)', offset: 0.45 }, { transform: 'translateY(0)' }], { duration: dur, easing: 'ease-in-out' });
+  $('coinShadow').animate([{ transform: 'scale(1)', opacity: 0.4 }, { transform: 'scale(.55)', opacity: 0.18, offset: 0.45 }, { transform: 'scale(1)', opacity: 0.4 }], { duration: dur, easing: 'ease-in-out' });
+  const a = coin.animate([{ transform: 'rotateX(' + coinRot + 'deg)' }, { transform: 'rotateX(' + target + 'deg)' }], { duration: dur, easing: 'cubic-bezier(.3,.55,.35,1)', fill: 'forwards' });
+  return a.finished.catch(() => {}).then(() => { coinRot = target; coin.style.transform = 'rotateX(' + target + 'deg)'; a.cancel(); });
+}
+async function coinFlow(call, bet) {
+  if (cBusy) return;
+  cBusy = true; $('cGo').disabled = true; $('cDbl').disabled = true; $('cMsg').textContent = '';
+  try {
+    const { data, error } = await call();
+    if (error) { $('cMsg').textContent = error.message; if (/Нечего|Лимит/.test(error.message)) { cChain = null; dblLabel(); } return; }
+    await flipCoin(data.result);
+    const stake = data.bet != null ? data.bet : bet;
+    $('cMsg').textContent = data.win ? 'Выигрыш +' + fmt(data.pay - stake) : 'Проигрыш −' + fmt(stake);
+    cChain = data.can_double ? { pay: data.pay, left: data.doubles_left } : null; dblLabel();
+    await loadMe();
+  } finally { cBusy = false; $('cGo').disabled = false; $('cDbl').disabled = false; }
+}
+function coin() {
+  const bet = Number($('cAmt').value);
+  if (!Number.isInteger(bet) || bet < 1) return ($('cMsg').textContent = 'Ставка — целое число от 1');
+  if (me && bet > me.balance) return ($('cMsg').textContent = 'Недостаточно монет');
+  return coinFlow(() => sb.rpc('coin_play', { p_bet: bet, p_side: cSide }), bet);
+}
+function coinDouble() {
+  if (!cChain) return;
+  if (me && cChain.pay > me.balance) return ($('cMsg').textContent = 'Недостаточно монет');
+  return coinFlow(() => sb.rpc('coin_double', { p_side: cSide }), cChain.pay);
+}
+
+
+/* ===== БЛЭКДЖЕК ===== */
+let bjActive = false;
+const BJ_SUITS = ['♠', '♥', '♦', '♣'];
+function bjRank(card) { return card % 13 + 1; }
+function bjValue(cards) {
+  let total = 0, aces = 0;
+  cards.forEach(c => { const r = bjRank(c); if (r === 1) { total += 11; aces++; } else total += Math.min(r, 10); });
+  while (total > 21 && aces) { total -= 10; aces--; }
+  return total;
+}
+function bjCardNode(card, hidden = false) {
+  const node = el('div', 'bj-card' + (hidden ? ' back' : ''));
+  if (hidden) return node;
+  const rank = bjRank(card), label = rank === 1 ? 'A' : rank === 11 ? 'J' : rank === 12 ? 'Q' : rank === 13 ? 'K' : String(rank);
+  const suit = BJ_SUITS[Math.floor(card / 13)], red = suit === '♥' || suit === '♦';
+  if (red) node.classList.add('red');
+  node.append(el('span', 'rank', label), el('span', 'suit', suit), el('span', 'rank', label));
+  return node;
+}
+function renderBlackjack(data) {
+  const player = data.player_cards || [], dealer = data.dealer_cards || [], active = data.status === 'playing';
+  $('bjPlayer').replaceChildren(...player.map(c => bjCardNode(c)));
+  $('bjDealer').replaceChildren(...dealer.map((c, i) => bjCardNode(c, active && i === 1)));
+  $('bjPlayerValue').textContent = player.length ? bjValue(player) : '—';
+  $('bjDealerValue').textContent = dealer.length ? (active ? bjValue([dealer[0]]) + ' + ?' : bjValue(dealer)) : '—';
+  bjActive = active;
+  $('bjStart').disabled = active;
+  $('bjAmt').disabled = active;
+  $('bjHit').disabled = !active;
+  $('bjStand').disabled = !active;
+  if (data.message) $('bjMsg').textContent = data.message;
+}
+async function blackjack(action) {
+  if (action === 'start') {
+    const bet = Number($('bjAmt').value);
+    if (!Number.isInteger(bet) || bet < 1) { $('bjMsg').textContent = 'Ставка — целое число от 1'; return; }
+    if (me && bet > me.balance) { $('bjMsg').textContent = 'Недостаточно монет'; return; }
+    $('bjStart').disabled = true;
+  }
+  $('bjHit').disabled = true; $('bjStand').disabled = true;
+  const args = action === 'start' ? { p_action: action, p_bet: Number($('bjAmt').value) } : { p_action: action };
+  const { data, error } = await sb.rpc('blackjack_action', args);
+  if (error) {
+    $('bjMsg').textContent = error.message;
+    $('bjStart').disabled = false; $('bjHit').disabled = !bjActive; $('bjStand').disabled = !bjActive;
+    return;
+  }
+  renderBlackjack(data);
+  await loadMe();
+  if (data.status !== 'playing') loadFeed();
+}
+
+async function start() {
+  started = true;
+  $('fastToggle').classList.toggle('fast-on', fastMode);
+  $('auth').hidden = true; $('app').hidden = false; nvInfo();
+  $('nav').replaceChildren(...PAGES.map(([k, n]) => { const b = el('button', k === 'roulette' ? 'on' : '', n); b.onclick = () => show(k); return b; }));
+  await loadMe();
+  const bjState = await sb.rpc('blackjack_action', { p_action: 'state' });
+  if (!bjState.error && bjState.data) renderBlackjack(bjState.data);
+  const { data, error } = await sb.from('roulette_sectors').select('*').order('idx');
+  if (error || !data || !data.length) fail('Секторы не загрузились', error || 'таблица пуста');
+  sectors = data || [];
+  if (sectors.some(x => !TYPES[x.type])) fail('Старая раскладка рулетки', 'выполни roulette_v2.sql в Supabase');
+  try { drawWheel(); initStrip(); renderCols(); } catch (e) { fail('Колесо', e); }
+  await loadConfig(); loadFeed();
+  sb.channel('events').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events' }, () => scheduleFeed()).subscribe();
+  window.addEventListener('resize', () => { if (curCase && !caseBusy) buildIdle(curCase); });
+  await sync();
+  sb.channel('bets').on('postgres_changes', { event: '*', schema: 'public', table: 'roulette_bets' }, () => loadBets()).subscribe();
+  setInterval(sync, 5000);
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
